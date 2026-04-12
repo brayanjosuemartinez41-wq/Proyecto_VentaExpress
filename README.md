@@ -1,4 +1,4 @@
-# VentaExpress
+VentaExpress
 
 Proyecto de ejemplo: VentaExpress
 
