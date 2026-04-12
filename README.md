@@ -14,9 +14,20 @@ Proyecto de ejemplo: VentaExpress
    ```powershell
    cd C:\Users\braya\OneDrive\Desktop\Proyecto_Final_2\VentaExpress-master
    dotnet restore
-   dotnet ef database update   # si quieres crear la BD según las migraciones
    dotnet run
    ```
+
+3. Migraciones y esquema de base de datos
+
+   Si añades o cambias propiedades en los modelos (por ejemplo `Descripcion` o `Categoria`), crea y aplica una migración:
+
+   ```powershell
+   dotnet tool install --global dotnet-ef    # si no tienes dotnet-ef
+   dotnet ef migrations add NombreDeLaMigracion --project VentaExpress --startup-project VentaExpress
+   dotnet ef database update --project VentaExpress --startup-project VentaExpress
+   ```
+
+   Si no quieres ejecutar migraciones ahora, he marcado temporalmente las nuevas propiedades con `NotMapped` para evitar errores SQL.
 
 3. Abre https://localhost:5001 o la URL que muestre la app.
 

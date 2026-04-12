@@ -42,9 +42,12 @@ namespace VentaExpress.Controllers
                 _logger.LogInformation("Creando producto: {nombre} Precio={precio} Cantidad={cantidad}", p.Nombre, p.Precio, p.Cantidad);
                 _context.Productos.Add(p);
                 _context.SaveChanges();
+                TempData["Success"] = "Producto creado correctamente.";
                 return RedirectToAction("Index");
             }
             _logger.LogWarning("Intento de crear producto inválido. ModelState tiene {errors} errores.", ModelState.ErrorCount);
+            var errors = string.Join("; ", ModelState.Values.SelectMany(v => v.Errors).Select(e => e.ErrorMessage));
+            TempData["Error"] = string.IsNullOrWhiteSpace(errors) ? "Datos inválidos" : errors;
             return View(p);
         }
 
@@ -82,6 +85,7 @@ namespace VentaExpress.Controllers
             existente.Cantidad = p.Cantidad;
             _context.SaveChanges();
             _logger.LogInformation("Producto actualizado Id={id} Nombre={nombre}", p.Id, p.Nombre);
+            TempData["Success"] = "Producto actualizado correctamente.";
             return RedirectToAction("Index");
         }
 
@@ -106,6 +110,7 @@ namespace VentaExpress.Controllers
             _logger.LogInformation("Eliminando producto Id={id} Nombre={nombre}", id, producto.Nombre);
             _context.Productos.Remove(producto);
             _context.SaveChanges();
+            TempData["Success"] = "Producto eliminado correctamente.";
             return RedirectToAction("Index");
         }
 
