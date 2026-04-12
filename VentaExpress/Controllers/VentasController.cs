@@ -27,20 +27,85 @@ namespace VentaExpress.Controllers
             return View(lista);
         }
 
-        // 🔥 AGREGAR PRODUCTO
+        // 🔥 CREAR PRODUCTO (pantalla separada)
+        public IActionResult Create()
+        {
+            return View();
+        }
+
         [HttpPost]
-        public IActionResult Agregar(Producto p)
+        [ValidateAntiForgeryToken]
+        public IActionResult Create(Producto p)
         {
             if (ModelState.IsValid)
             {
-                _logger.LogInformation("Agregando producto: {nombre} Precio={precio} Cantidad={cantidad}", p.Nombre, p.Precio, p.Cantidad);
+                _logger.LogInformation("Creando producto: {nombre} Precio={precio} Cantidad={cantidad}", p.Nombre, p.Precio, p.Cantidad);
                 _context.Productos.Add(p);
                 _context.SaveChanges();
+                return RedirectToAction("Index");
             }
-            else
+            _logger.LogWarning("Intento de crear producto inválido. ModelState tiene {errors} errores.", ModelState.ErrorCount);
+            return View(p);
+        }
+
+        // 🔥 VER DETALLES
+        public IActionResult Details(int id)
+        {
+            var producto = _context.Productos.Find(id);
+            if (producto == null) return NotFound();
+            return View(producto);
+        }
+
+        // 🔥 EDITAR PRODUCTO
+        public IActionResult Edit(int id)
+        {
+            var producto = _context.Productos.Find(id);
+            if (producto == null) return NotFound();
+            return View(producto);
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public IActionResult Edit(Producto p)
+        {
+            if (!ModelState.IsValid)
             {
-                _logger.LogWarning("Intento de agregar producto inválido. ModelState tiene {errors} errores.", ModelState.ErrorCount);
+                _logger.LogWarning("Intento de editar producto inválido. ModelState tiene {errors} errores.", ModelState.ErrorCount);
+                return View(p);
             }
+            var existente = _context.Productos.Find(p.Id);
+            if (existente == null) return NotFound();
+            existente.Nombre = p.Nombre;
+            existente.Descripcion = p.Descripcion;
+            existente.Categoria = p.Categoria;
+            existente.Precio = p.Precio;
+            existente.Cantidad = p.Cantidad;
+            _context.SaveChanges();
+            _logger.LogInformation("Producto actualizado Id={id} Nombre={nombre}", p.Id, p.Nombre);
+            return RedirectToAction("Index");
+        }
+
+        // 🔥 ELIMINAR (confirmación)
+        public IActionResult Delete(int id)
+        {
+            var producto = _context.Productos.Find(id);
+            if (producto == null) return NotFound();
+            return View(producto);
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public IActionResult DeleteConfirmed(int id)
+        {
+            var producto = _context.Productos.Find(id);
+            if (producto == null)
+            {
+                _logger.LogWarning("Intento de eliminar producto inexistente. Id={id}", id);
+                return RedirectToAction("Index");
+            }
+            _logger.LogInformation("Eliminando producto Id={id} Nombre={nombre}", id, producto.Nombre);
+            _context.Productos.Remove(producto);
+            _context.SaveChanges();
             return RedirectToAction("Index");
         }
 

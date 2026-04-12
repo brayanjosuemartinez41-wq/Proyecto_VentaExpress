@@ -1,0 +1,27 @@
+@model VentaExpress.Models.Producto
+
+@{
+    ViewData["Title"] = "Detalle Producto";
+}
+
+<h2>@Model.Nombre</h2>
+
+<div class="mb-3">
+    <strong>Categoría:</strong> @Model.Categoria
+</div>
+<div class="mb-3">
+    <strong>Precio:</strong> $@Model.Precio.ToString("0.00")
+</div>
+<div class="mb-3">
+    <strong>Cantidad:</strong> @Model.Cantidad
+</div>
+<div class="mb-3">
+    <strong>Subtotal:</strong> $@Model.Subtotal.ToString("0.00")
+</div>
+<div class="mb-3">
+    <strong>Descripción:</strong>
+    <p>@Model.Descripcion</p>
+</div>
+
+<a asp-action="Index" class="btn btn-secondary">Volver</a>
+<a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary">Editar</a>
